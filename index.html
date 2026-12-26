@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="S9">
+<meta name="theme-color" content="#EEF2F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12242C" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<title>S9</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#EEF2F3; --water:#DFE8EB; --ink:#10242C; --dim:#53666E; --line:#CFD9DD;
+  --mute:#A9B9BF; --win:#008A74; --loss:#C8472F; --warn:#F6DDD4;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#12242C; --water:#1A313B; --ink:#E8F0F2; --dim:#9BB0B7; --line:#2A434E;
+  --mute:#4F6A75; --win:#2FA8A0; --loss:#E0683F; --warn:#4A2C22;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  padding:calc(env(safe-area-inset-top) + 14px) max(18px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 40px) max(18px,env(safe-area-inset-left))}
+main{max-width:640px;margin:0 auto}
+.fig{font-family:ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+.dim{color:var(--dim)}
+.small{font-size:13px;line-height:1.4}
+h2{font-size:19px;line-height:1.2;margin:0;font-weight:650;letter-spacing:-.01em}
+section{margin-top:38px}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--win);outline-offset:2px;border-radius:6px}
+
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.state{display:flex;align-items:center;gap:8px;font-weight:600}
+.lamp{width:10px;height:10px;border-radius:50%;background:var(--win);flex:none}
+.lamp.bad{background:none;border:3px solid var(--loss)}
+.refresh{min-height:44px;color:var(--dim);font-size:14px;text-align:right}
+.alert{background:var(--warn);border-radius:12px;padding:14px 16px;margin-top:8px;font-size:15px}
+.alert>div+div{margin-top:14px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--loss) 35%,transparent)}
+.alert h2{font-size:18px;display:flex;align-items:center;gap:9px}
+.alert p{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.alert.lost{background:var(--loss);color:#fff}
+.alert.lost h2{font-size:23px}
+.alert.lost .mark{border-color:#fff}
+
+.hero{margin-top:14px}
+.hero .big{font-size:clamp(44px,14vw,64px);line-height:1;font-weight:600;letter-spacing:-.035em}
+.hero .today{font-size:20px;font-weight:600;margin-top:10px;display:flex;align-items:center;gap:8px}
+.hero .lead{font-size:16px;color:var(--dim)}
+.hero .today{font-size:22px}
+.facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px;margin:24px 0 0;font-size:inherit}
+.facts div{display:block;padding:0;border:0}
+.facts dt{font-size:13px}
+.facts dd{text-align:left;font-size:19px;font-weight:600;margin-top:2px}
+.health{margin-top:22px}
+.health div{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.health div span:last-child{text-align:right}
+.deep{margin-top:54px;padding-top:26px;border-top:2px solid var(--ink)}
+.deep>h2{font-size:26px;letter-spacing:-.02em}
+.deep section{margin-top:30px}
+.msgs{list-style:none;margin:8px 0 0;padding:0}
+.msgs li{padding:11px 0;border-top:1px solid var(--line)}
+.msgs li:first-child{border-top:0}
+.msgs .head{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--dim)}
+.msgs pre,details pre{margin:4px 0 0;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.msgs pre{font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--ink);font-weight:600}
+summary::before{content:"›";width:18px;font-size:20px;transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){summary::before{transition:none}}
+.mark.warn{border:2.5px solid var(--mute)}
+
+.daynav{display:flex;justify-content:space-between;align-items:center}
+.daynav button{width:44px;height:44px;font-size:24px;line-height:1;color:var(--dim)}
+.daynav button:disabled{opacity:.25}
+.daynav button:first-child{margin-left:-14px;text-align:center}
+.daynav button:last-child{margin-right:-14px;text-align:center}
+.track{margin:4px -18px 0;background:var(--water);touch-action:pan-y}
+.read{min-height:38px;margin-top:8px}
+svg{display:block;width:100%;overflow:visible}
+svg text{fill:var(--dim);font-size:11px;font-variant-numeric:tabular-nums}
+
+.mark{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.mark.win{background:var(--win)}
+.mark.loss{border:2.5px solid var(--loss)}
+.mark.open{background:var(--ink);border-radius:2px;transform:rotate(45deg) scale(.85)}
+.mark.none{border:2px solid var(--mute);border-radius:2px}
+
+.trades{list-style:none;margin:10px 0 0;padding:0}
+.trades li{display:grid;grid-template-columns:18px 52px 1fr auto;align-items:center;column-gap:8px;padding:11px 0;border-top:1px solid var(--line)}
+.trades li:first-child{border-top:0}
+.trades b{font-weight:600}
+.trades .r{text-align:right}
+.trades li.miss{color:var(--dim)}
+
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+th{font-weight:500;color:var(--dim);font-size:12.5px;text-align:right;padding:0 0 8px 6px;vertical-align:bottom}
+td{text-align:right;padding:9px 0 9px 6px;border-top:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td:first-child{color:var(--dim)}
+
+.pick{display:flex;gap:4px;margin:12px 0 10px}
+.pick button{min-height:40px;padding:0 14px;border-radius:20px;color:var(--dim);font-size:15px}
+.pick button[aria-pressed=true]{background:var(--water);color:var(--ink);font-weight:600}
+dl{margin:12px 0 0;font-size:15px}
+dl div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line)}
+dl div:first-child{border-top:0}
+dt{color:var(--dim)}
+dd{margin:0;text-align:right}
+.note{margin-top:12px;color:var(--dim);font-size:13px;line-height:1.45}
+
+.login{padding-top:18vh;max-width:380px;margin:0 auto}
+.login h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:0 0 10px}
+.login label{display:block;margin:26px 0 6px;font-weight:600}
+.login input{width:100%;height:52px;padding:0 14px;font-size:18px;border:1.5px solid var(--mute);border-radius:10px;background:var(--bg);text-transform:uppercase}
+.login .go{width:100%;height:52px;margin-top:12px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:650}
+.login .err{margin-top:14px;color:var(--ink);background:var(--warn);border-radius:10px;padding:10px 12px;font-size:15px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+"use strict";
+/* Alles wird hier am Handy gerechnet. Der Laptop liefert nur Trades, Kontostand
+   und Vorhersagen, verschluesselt. */
+
+const TZ = "Europe/Vienna", UP_AT = 0.58, DOWN_AT = 0.42, WIN = 900, DAY = 86400;
+const STALE_DATA = 12*60, STALE_BOT = 20*60, MODEL_DAYS = 8;
+const DEMO = location.hash.startsWith("#demo"), ALARM = location.hash === "#demo-alarm";
+const app = document.getElementById("app");
+const view = {day:null, range:"all", open:{}};
+let data = null, model = null, netError = "", busy = false;
+
+/* ---------- helfer ---------- */
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})){
+    if (v === null || v === undefined || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  el.append(...kids.flat().filter(x => x !== null && x !== undefined));
+  return el;
+}
+function s(tag, attrs, text){
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k,v] of Object.entries(attrs||{})) el.setAttribute(k, v);
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+const nf = d => new Intl.NumberFormat("de-DE", {minimumFractionDigits:d, maximumFractionDigits:d});
+const N = [nf(0), nf(1), nf(2)];
+const ok = v => typeof v === "number" && isFinite(v);
+const sign = v => v > 0 ? "+" : v < 0 ? "−" : "";
+const money = v => ok(v) ? (v < 0 ? "−" : "") + N[2].format(Math.abs(v)) + " $" : "–";
+const moneyS = v => ok(v) ? sign(v) + N[2].format(Math.abs(v)) + " $" : "–";
+const pct = (v,d=1) => ok(v) ? (v < 0 ? "−" : "") + N[d].format(Math.abs(v*100)) + " %" : "–";
+const pctS = (v,d=1) => {
+  if (!ok(v)) return "–";
+  if (v >= 10) return "×" + N[0].format(1+v);
+  return sign(v) + N[d].format(Math.abs(v*100)) + " %";
+};
+const plain = (v,d=2) => ok(v) ? (v < 0 ? "−" : "") + N[d].format(Math.abs(v)) : "–";
+const cent = v => ok(v) ? N[1].format(v*100) + " ¢" : "–";
+
+const fKey = new Intl.DateTimeFormat("en-CA", {timeZone:TZ, year:"numeric", month:"2-digit", day:"2-digit"});
+const fTime = new Intl.DateTimeFormat("de-AT", {timeZone:TZ, hour:"2-digit", minute:"2-digit", hourCycle:"h23"});
+const fDay = new Intl.DateTimeFormat("de-AT", {timeZone:TZ, weekday:"long", day:"numeric", month:"long"});
+const fShort = new Intl.DateTimeFormat("de-AT", {timeZone:TZ, day:"numeric", month:"numeric"});
+const dayKey = ts => fKey.format(ts*1000);
+const clock = ts => fTime.format(ts*1000);
+const when = ts => dayKey(ts) === dayKey(Date.now()/1000) ? clock(ts) : fShort.format(ts*1000) + " " + clock(ts);
+const minutes = ts => { const [a,b] = clock(ts).split(":"); return +a*60 + +b; };
+function ago(sec){
+  if (sec < 90) return "1 min";
+  if (sec < 5400) return Math.round(sec/60) + " min";
+  if (sec < 2*DAY) return Math.round(sec/3600) + " h";
+  return Math.round(sec/DAY) + " Tagen";
+}
+const store = {
+  get(k){ try { return localStorage.getItem("board."+k); } catch { return null; } },
+  set(k,v){ try { v === null ? localStorage.removeItem("board."+k) : localStorage.setItem("board."+k, v); } catch {} }
+};
+
+/* ---------- laden + entschluesseln ---------- */
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+let keyCache = null;
+async function open_(sealed, code){
+  const box = JSON.parse(sealed);
+  const id = box.salt + "|" + box.iter + "|" + code;
+  if (!keyCache || keyCache.id !== id){
+    const raw = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey(
+      {name:"PBKDF2", hash:"SHA-256", salt:unb64(box.salt), iterations:box.iter},
+      raw, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+    keyCache = {id, key};
+  }
+  const buf = await crypto.subtle.decrypt({name:"AES-GCM", iv:unb64(box.iv)}, keyCache.key, unb64(box.ct));
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+async function download(){
+  const owner = location.hostname.split(".")[0], repo = location.pathname.split("/").filter(Boolean)[0];
+  const tries = [
+    ["https://api.github.com/repos/"+owner+"/"+repo+"/contents/data.json?ref=data", {Accept:"application/vnd.github.raw+json"}],
+    ["https://raw.githubusercontent.com/"+owner+"/"+repo+"/data/data.json", {}]
+  ];
+  let last = "";
+  for (const [url, headers] of tries){
+    try {
+      const r = await fetch(url, {headers, cache:"no-store"});
+      if (r.ok) return await r.text();
+      last = "GitHub antwortet mit " + r.status;
+    } catch { last = "Keine Verbindung"; }
+  }
+  throw new Error(last);
+}
+function accept(d){
+  if (data && d.ts < data.ts) return;      // aelterer zwischenspeicher bei GitHub
+  data = d; model = d.acct ? build(d) : null;
+}
+async function refresh(){
+  if (busy || DEMO) return;
+  const code = store.get("key");
+  if (!code) return login("");
+  busy = true;
+  let sealed = null;
+  try { sealed = await download(); netError = ""; }
+  catch (e) { netError = e.message; }
+  if (sealed){
+    try { accept(await open_(sealed, code)); store.set("last", sealed); }
+    catch {
+      busy = false; store.set("key", null); store.set("last", null);
+      return login("Der App-Code passt nicht. Er steht am Laptop in dashboard_config.json bei app_key.");
+    }
+  }
+  busy = false;
+  draw();
+}
+
+/* ---------- rechnen ---------- */
+function build(d){
+  const trades = d.trades.map(r => ({w:r[0], side:r[1], n:r[2], avg:r[3], cost:r[4], fee:r[5], pnl:r[6], p:r[7]}));
+  const closed = trades.filter(t => t.pnl !== null);
+
+  // Vom heutigen Kontostand rueckwaerts: Stand vor jedem Trade = Stand danach - PnL.
+  // Ein- und Auszahlungen werden dabei herausgenommen und zaehlen nicht als Rendite.
+  const events = closed.map(t => ({ts:t.w+WIN, amt:t.pnl, t}))
+    .concat(d.flows.map(f => ({ts:f[0], amt:f[1], t:null})))
+    .sort((a,b) => a.ts - b.ts);
+  let eq = d.acct.equity;
+  for (let i = events.length-1; i >= 0; i--){
+    const e = events[i], before = eq - e.amt;
+    if (e.t){ e.t.after = eq; e.t.r = before > 0 ? e.amt/before : 0; }
+    eq = before;
+  }
+
+  let idx = 1, peak = 1, maxDD = 0;
+  const curve = [{ts:d.start, v:1, eq:null}];
+  const days = new Map();
+  for (const t of closed){
+    idx *= 1 + t.r; peak = Math.max(peak, idx); maxDD = Math.max(maxDD, 1 - idx/peak);
+    curve.push({ts:t.w+WIN, v:idx, eq:t.after});
+    const k = dayKey(t.w), o = days.get(k) || {f:1, pnl:0, n:0, win:0};
+    o.f *= 1 + t.r; o.pnl += t.pnl; o.n++; if (t.pnl > 0) o.win++;
+    days.set(k, o);
+  }
+
+  const today = dayKey(d.ts), keys = [];
+  for (let t = d.start + DAY/2; dayKey(t) <= today; t += DAY) keys.push({k:dayKey(t), ts:t});
+  const full = keys.filter(x => x.k < today).map(x => (days.get(x.k) || {f:1}).f - 1);
+
+  const m = {ret:idx-1, dd:maxDD, nowDD:1-idx/peak, n:full.length};
+  if (full.length >= 5){
+    const mean = full.reduce((a,b) => a+b, 0)/full.length;
+    const sd = Math.sqrt(full.reduce((a,b) => a+(b-mean)**2, 0)/(full.length-1));
+    const down = Math.sqrt(full.reduce((a,b) => a+Math.min(b,0)**2, 0)/full.length);
+    const root = Math.sqrt(365);
+    m.ann = full.reduce((a,b) => a*(1+b), 1)**(365/full.length) - 1;
+    m.vol = sd*root;
+    if (sd > 0){
+      m.sharpe = mean/sd*root;
+      const se = Math.sqrt((1 + (mean/sd)**2/2)/full.length)*root;
+      m.lo = m.sharpe - 1.96*se; m.hi = m.sharpe + 1.96*se;
+    }
+    if (down > 0) m.sortino = mean/down*root;
+    if (maxDD > 0) m.calmar = m.ann/maxDD;
+  }
+
+  const signals = new Map(d.signals.map(x => [x[0], {p:x[1], side:x[2]}]));
+  return {trades, closed, curve, days, keys, today, m, signals, startEq:eq};
+}
+function summary(list){
+  const n = list.length, win = list.filter(t => t.pnl > 0).length;
+  const sum = f => list.reduce((a,t) => a+f(t), 0);
+  return {n, win, wr:n ? win/n : NaN,
+    be:n ? sum(t => (t.cost+t.fee)/t.n)/n : NaN,
+    pnl:sum(t => t.pnl), ret:list.reduce((a,t) => a*(1+t.r), 1)-1};
+}
+
+/* ---------- ansicht ---------- */
+const plainText = t => t.length > 420 ? t.slice(0,120) + " […] " + t.slice(-280) : t;
+function problems(now){
+  const d = data, out = [], add = (t, x, lost) => out.push({t, x, lost});
+  const age = now - d.ts, lost = age > STALE_DATA, p = d.procs || {}, s9 = p.s9 || {}, ex = p.ex || {}, st = d.s9 || {}, o = d.orders || {}, mem = d.mem || {};
+  if (lost){
+    let x = "Seit " + ago(age) + " kommt nichts mehr, zuletzt um " + when(d.ts) + ". Der PC ist aus, abgestürzt, im Standby oder ohne Internet. Der Bot handelt dann vermutlich auch nicht.";
+    if (st.phase === "train" && s9.up) x += " S9 war zuletzt gerade im Training.";
+    if (ok(mem.commit) && mem.commit < 1500) x += " Der Speicher war fast voll, nur noch " + N[0].format(mem.commit) + " MB waren zuteilbar.";
+    add("Verbindung zum PC verloren", x, true);
+  }
+  if (s9.up === 0) add("S9 läuft nicht", "s9_kalshi.py ist beendet" + (s9.seen ? ", zuletzt gesehen um " + when(s9.seen) : "") + ". Ohne S9 gibt es keine Signale. " + plainText(s9.why || ""));
+  else if (st.phase){ if (d.ts - st.since > 3600) add("S9 lädt oder trainiert ungewöhnlich lange", "Seit " + ago(d.ts - st.since) + ". So lange gibt es keine Signale."); }
+  else if (!d.sig_at || d.ts - d.sig_at > STALE_BOT) add("S9 hängt", d.sig_at ? "Der Prozess läuft, hat aber seit " + ago(d.ts - d.sig_at) + " keine Vorhersage geschrieben." : "Es wurde noch keine Vorhersage gefunden.");
+  if (ex.up === 0) add("Order-Bot läuft nicht", "prestart_kalshi_bot.py ist beendet" + (ex.seen ? ", zuletzt gesehen um " + when(ex.seen) : "") + ". Es werden keine Orders gestellt. " + plainText(ex.why || ""));
+  else if (!o.at || d.ts - o.at > STALE_BOT) add("Order-Bot hängt", o.at ? "Der letzte Zyklus ist " + ago(d.ts - o.at) + " her." : "Es wurde noch kein Zyklus gefunden.");
+  else if (!o.live) add("Order-Bot im Testmodus", "Er läuft ohne --execute und stellt keine echten Orders.");
+  if (st.fail && s9.up !== 0) add("Training fehlgeschlagen", "Um " + when(st.fail.ts) + ". " + (s9.up ? "S9 handelt mit dem alten Modell weiter. " : "") + plainText(st.fail.txt));
+  else if (d.model_at && d.ts - d.model_at > MODEL_DAYS*DAY) add("Modell veraltet", "Es ist " + Math.floor((d.ts - d.model_at)/DAY) + " Tage alt. Der wöchentliche Retrain hat nicht geklappt.");
+  // frische schwere Fehler, die oben noch nicht erklaert sind
+  const known = (s9.why || "") + (ex.why || "") + (st.fail ? st.fail.txt : "");
+  for (const [t, last, lv, src, txt] of d.events || [])
+    if (lv === 2 && d.ts - last < 2*3600 && !txt.includes("läuft nicht mehr") && !known.includes(txt.slice(-150))) add("Fehler: " + src, "Um " + when(last) + ". " + plainText(txt));
+  for (const e of d.errors || []) add("Dashboard konnte etwas nicht lesen", e);
+  return out;
+}
+function markOf(t){ return t.pnl === null ? "open" : t.pnl > 0 ? "win" : "loss"; }
+const mark = (kind, label) => h("span", {class:"mark "+kind, role:"img", "aria-label":label});
+const MARK_NAME = {win:"gewonnen", loss:"verloren", open:"läuft", none:"kein Fill"};
+const status = (good, label) => mark(good === null ? "warn" : good ? "win" : "loss", label);
+
+function draw(){
+  if (!data) {
+    app.replaceChildren(h("div", {class:"login"}, h("h1", {}, "Noch keine Daten"),
+      h("p", {class:"dim"}, (netError || "GitHub hat noch nichts") + ". Prüfe, ob dashboard_sync am Laptop einmal gelaufen ist."),
+      h("button", {class:"go", onclick:refresh}, "Nochmal laden")));
+    return;
+  }
+  const now = DEMO && !ALARM ? data.ts + 40 : Date.now()/1000, bad = problems(now), y = window.scrollY;
+  const lost = bad.some(b => b.lost);
+  const parts = [h("div", {class:"top"},
+    h("div", {class:"state"}, h("span", {class:"lamp"+(bad.length ? " bad" : "")}), lost ? "Keine Verbindung" : bad.length ? "Problem" : "Alles läuft"),
+    h("button", {class:"refresh", onclick:refresh, "aria-label":"Neu laden"},
+      DEMO ? "Demo, erfundene Daten" : netError ? "Handy: " + netError + ", Stand " + when(data.ts) : "Stand " + when(data.ts)))];
+  const box = (list, cls) => h("div", {class:"alert"+cls, role:"alert"}, list.map(b => h("div", {}, h("h2", {}, mark("loss",""), b.t), h("p", {}, b.x))));
+  if (lost) parts.push(box(bad.filter(b => b.lost), " lost"));
+  const rest = bad.filter(b => !b.lost);
+  if (rest.length) parts.push(box(rest, ""));
+  if (model) parts.push(hero(), health(now, lost), daySection());
+  else parts.push(health(now, lost), h("p", {class:"note"}, "Der Kontostand fehlt noch, darum gibt es noch keine Auswertung."));
+  parts.push(h("div", {class:"deep"}, h("h2", {}, "Details"),
+    model ? [periods(), ratios(), curveSection(), details()] : null, messages(), model ? system(now) : null, logs(),
+    DEMO ? null : h("p", {class:"note"}, h("button", {style:"text-decoration:underline;min-height:44px",
+      onclick:() => { store.set("key", null); store.set("last", null); data = null; login(""); }}, "App-Code auf diesem Gerät löschen"))));
+  app.replaceChildren(...parts);
+  drawTrack(); drawCurve();
+  window.scrollTo(0, y);
+}
+
+function hero(){
+  const d = data, t = summary(model.closed.filter(x => dayKey(x.w) === model.today)), o = d.orders || {};
+  const fact = (a,b) => h("div", {}, h("dt", {}, a), h("dd", {}, b));
+  return h("div", {class:"hero"},
+    h("p", {class:"lead"}, "Gewinn heute"),
+    h("div", {class:"big fig"}, t.n ? moneyS(t.pnl) : money(0)),
+    h("div", {class:"today fig"}, t.n ? mark(t.pnl > 0 ? "win" : "loss", "") : null,
+      t.n ? pctS(t.ret,2) + ", " + t.win + " von " + t.n + " gewonnen" : "Noch kein abgerechneter Trade"),
+    h("dl", {class:"facts fig"}, fact("Kontostand", money(d.acct.equity)),
+      fact("Risk aktuell", ok(o.pct) ? pct(o.pct,2).replace(/0 %$/," %") : "–"),
+      fact("Pro Trade", ok(o.budget) ? money(o.budget) : "–")));
+}
+function health(now, lost){
+  const d = data, p = d.procs || {}, st = d.s9 || {}, row = (good, name, text) => h("div", {}, status(good, name), h("span", {}, name), h("span", {class:"dim"}, text));
+  const proc = q => !q || q.up === undefined || q.up === null ? [null, "nicht prüfbar"] : q.up ? [true, "läuft seit " + ago(now - q.since)] : [false, "läuft nicht"];
+  let s9 = proc(p.s9), ex = proc(p.ex);
+  if (s9[0] && st.phase) s9 = [true, (st.phase === "train" ? "trainiert seit " : "lädt seit ") + ago(now - st.since)];
+  else if (s9[0] && (!d.sig_at || d.ts - d.sig_at > STALE_BOT)) s9 = [false, "hängt"];
+  if (ex[0] && (!(d.orders||{}).at || d.ts - d.orders.at > STALE_BOT)) ex = [false, "hängt"];
+  if (lost) s9 = ex = [null, "unbekannt"];
+  return h("div", {class:"health fig"},
+    row(!lost, "PC", lost ? "keine Verbindung seit " + ago(now - d.ts) : "verbunden"),
+    row(s9[0], "S9", s9[1]), row(ex[0], "Order-Bot", ex[1]));
+}
+
+/* --- tag: 96 fenster, balken = wahrscheinlichkeit --- */
+function currentDay(){
+  const keys = model.keys, i = view.day ? keys.findIndex(x => x.k === view.day) : keys.length-1;
+  return i < 0 ? keys.length-1 : i;
+}
+function dayRows(k){
+  const rows = model.trades.filter(t => dayKey(t.w) === k).map(t => ({w:t.w, t, kind:markOf(t), side:t.side ? 1 : -1, p:t.p}));
+  const have = new Set(rows.map(r => r.w));
+  for (const [w,x] of model.signals)
+    if (x.side && !have.has(w) && w + 60 < data.ts && dayKey(w) === k) rows.push({w, t:null, kind:"none", side:x.side, p:x.p});
+  return rows.sort((a,b) => b.w - a.w);
+}
+function daySection(){
+  const i = currentDay(), keys = model.keys, day = keys[i], rows = dayRows(day.k);
+  const go = step => () => { view.day = keys[i+step].k; draw(); };
+  const name = day.k === model.today ? "Heute" : fDay.format(day.ts*1000);
+  const closed = rows.filter(r => r.t && r.t.pnl !== null).map(r => r.t), sum = summary(closed);
+  return h("section", {},
+    h("div", {class:"daynav"},
+      h("button", {onclick:i > 0 ? go(-1) : null, disabled:i === 0, "aria-label":"Tag davor"}, "‹"),
+      h("h2", {}, name),
+      h("button", {onclick:i < keys.length-1 ? go(1) : null, disabled:i === keys.length-1, "aria-label":"Tag danach"}, "›")),
+    h("div", {class:"track", id:"track"}),
+    h("p", {class:"read small dim fig", id:"trackread"}, trackText(closed.length, sum)),
+    rows.length ? h("ul", {class:"trades"}, rows.map(tradeRow)) : h("p", {class:"dim"}, "An diesem Tag gab es noch keinen Trade."));
+}
+const trackText = (n, sum) => n
+  ? sum.win + " von " + n + " gewonnen, " + moneyS(sum.pnl) + ". Balken: Wahrscheinlichkeit für Up (oben) oder Down (unten)."
+  : "Balken: Wahrscheinlichkeit für Up (oben) oder Down (unten). Tippen zeigt den Wert.";
+const conf = r => ok(r.p) ? pct(r.side > 0 ? r.p : 1-r.p) : "p fehlt";
+function tradeRow(r){
+  const dir = r.side > 0 ? "Up" : "Down";
+  return h("li", {class:r.t ? null : "miss"},
+    mark(r.kind, MARK_NAME[r.kind]),
+    h("span", {class:"fig"}, clock(r.w)),
+    h("div", {}, h("div", {class:"fig"}, h("b", {}, dir), " mit " + conf(r)),
+      r.t ? h("div", {class:"small dim fig"}, N[r.t.n % 1 ? 2 : 0].format(r.t.n) + " Stück zu " + cent(r.t.avg)) : null),
+    h("div", {class:"r fig"}, r.t ? h("b", {}, r.t.pnl === null ? "läuft" : moneyS(r.t.pnl)) : "kein Fill",
+      r.t ? h("div", {class:"small dim"}, r.t.pnl === null ? money(r.t.cost+r.t.fee) + " Einsatz" : pctS(r.t.r,2)) : null));
+}
+function drawTrack(){
+  const box = document.getElementById("track"); if (!box) return;
+  const day = model.keys[currentDay()], W = box.clientWidth, H = 168, pad = 18, mid = 76, span = 58, reach = 0.2;
+  const x = m => pad + m/1440*(W-2*pad), yp = p => mid - Math.max(-1, Math.min(1, (p-0.5)/reach))*span;
+  const svg = s("svg", {viewBox:"0 0 "+W+" "+H, height:H, role:"img", "aria-label":"Wahrscheinlichkeiten der 15-Minuten-Fenster dieses Tages"});
+  for (const [p,label] of [[UP_AT,"58 %"],[DOWN_AT,"42 %"]]){
+    svg.append(s("line", {x1:pad, x2:W-pad, y1:yp(p), y2:yp(p), stroke:"var(--mute)", "stroke-width":1, "stroke-dasharray":"2 4"}));
+    svg.append(s("text", {x:W-pad, y:p > .5 ? yp(p)-5 : yp(p)+14, "text-anchor":"end"}, label));
+  }
+  svg.append(s("line", {x1:pad, x2:W-pad, y1:mid, y2:mid, stroke:"var(--mute)", "stroke-width":1}));
+  for (const hr of [0,6,12,18,24]) svg.append(s("text", {x:x(hr*60), y:H-8, "text-anchor":hr === 0 ? "start" : hr === 24 ? "end" : "middle"}, hr + " h"));
+
+  const rows = new Map(dayRows(day.k).map(r => [r.w, r])), slots = [];
+  for (const [w,sig] of model.signals) if (dayKey(w) === day.k && !rows.has(w)) slots.push({w, p:sig.p, side:sig.side, kind:null, t:null});
+  slots.push(...rows.values());
+  const bw = Math.max(1.6, (W-2*pad)/96 - 1.4), color = {win:"var(--win)", loss:"var(--loss)", open:"var(--ink)"};
+  for (const o of slots){
+    o.x = x(minutes(o.w) + 7.5);
+    const known = ok(o.p), v = known ? o.p : 0.5 + o.side*0.09, y = yp(v);
+    if (known) svg.append(s("rect", {x:o.x-bw/2, width:bw, y:Math.min(y,mid), height:Math.max(1,Math.abs(y-mid)), fill:color[o.kind] || "var(--mute)"}));
+    if (o.kind){
+      const cy = v >= .5 ? y-7 : y+7;
+      if (o.kind === "win") svg.append(s("circle", {cx:o.x, cy, r:4.5, fill:"var(--win)", stroke:"var(--water)", "stroke-width":1.5}));
+      else if (o.kind === "loss") svg.append(s("circle", {cx:o.x, cy, r:3.6, fill:"var(--water)", stroke:"var(--loss)", "stroke-width":2.4}));
+      else if (o.kind === "open") svg.append(s("rect", {x:o.x-3.6, y:cy-3.6, width:7.2, height:7.2, fill:"var(--ink)", transform:"rotate(45 "+o.x+" "+cy+")"}));
+      else svg.append(s("rect", {x:o.x-3.2, y:cy-3.2, width:6.4, height:6.4, fill:"var(--water)", stroke:"var(--dim)", "stroke-width":1.6}));
+    }
+  }
+  const hair = s("line", {y1:8, y2:H-26, stroke:"var(--ink)", "stroke-width":1, visibility:"hidden"});
+  svg.append(hair);
+  box.replaceChildren(svg);
+  const read = document.getElementById("trackread");
+  follow(box, px => {
+    if (!slots.length) return;
+    // Trades sind schmal, darum bekommen sie einen groesseren Fangbereich.
+    const o = slots.reduce((a,b) => Math.abs(b.x-px) - (b.kind ? 8 : 0) < Math.abs(a.x-px) - (a.kind ? 8 : 0) ? b : a);
+    hair.setAttribute("x1", o.x); hair.setAttribute("x2", o.x); hair.setAttribute("visibility", "visible");
+    const head = clock(o.w) + ": ";
+    read.textContent = o.kind
+      ? head + (o.side > 0 ? "Up" : "Down") + " mit " + conf(o) + ", " + (o.t && o.t.pnl !== null ? moneyS(o.t.pnl) : MARK_NAME[o.kind])
+      : head + (ok(o.p) ? "Up " + pct(o.p) + ", Down " + pct(1-o.p) + (o.side ? ", Signal" : ", kein Trade") : "keine Vorhersage");
+  });
+}
+function follow(box, fn){
+  const move = e => fn(e.clientX - box.getBoundingClientRect().left);
+  box.onpointerdown = move;
+  box.onpointermove = e => { if (e.pointerType === "mouse" || e.buttons) move(e); };
+}
+
+/* --- zeitraeume --- */
+function periods(){
+  const c = model.closed, now = data.ts, last = d => c.filter(t => t.w + WIN > now - d*DAY);
+  const keys = model.keys, yest = keys.length > 1 ? keys[keys.length-2].k : "";
+  const age = (now - data.start)/DAY;
+  const rows = [["Heute", c.filter(t => dayKey(t.w) === model.today)], ["Gestern", c.filter(t => dayKey(t.w) === yest)],
+    ["7 Tage", last(7)], ["14 Tage", last(14)], ["4 Wochen", last(28)], ["3 Monate", last(90)], ["Seit Start", c]];
+  return h("section", {}, h("h2", {}, "Winrate und Fills"),
+    h("table", {class:"fig"},
+      h("thead", {}, h("tr", {}, ["Zeitraum","Trades","Winrate","Ø Fill","PnL"].map(x => h("th", {scope:"col"}, x)))),
+      h("tbody", {}, rows.map(([name,list]) => {
+        const x = summary(list);
+        return h("tr", {}, h("td", {}, name), h("td", {}, String(x.n)), h("td", {}, h("b", {}, pct(x.wr))),
+          h("td", {}, cent(x.be)), h("td", {}, x.n ? moneyS(x.pnl) : "–", x.n ? h("div", {class:"small dim"}, pctS(x.ret)) : null));
+      }))),
+    h("p", {class:"note"}, "Ø Fill ist inklusive Gebühr. Er ist zugleich die Winrate, ab der du im Plus bist: Bei 52 ¢ brauchst du mehr als 52 %." +
+      (age < 90 ? " Daten gibt es erst seit " + fShort.format(data.start*1000) + ", darum sind 3 Monate und Seit Start noch gleich." : "")));
+}
+
+/* --- verlauf --- */
+function curveSection(){
+  const opts = [["7","7 Tage"],["28","4 Wochen"],["90","3 Monate"],["all","Alles"]];
+  return h("section", {}, h("h2", {}, "Verlauf"),
+    h("div", {class:"pick"}, opts.map(([k,l]) => h("button", {"aria-pressed":String(view.range === k), onclick:() => { view.range = k; draw(); }}, l))),
+    h("div", {id:"curve", style:"touch-action:pan-y"}),
+    h("p", {class:"read small dim fig", id:"curveread"}));
+}
+function ticks(lo, hi){
+  const raw = (hi-lo)/3, mag = 10**Math.floor(Math.log10(raw)), step = [1,2,5,10].map(k => k*mag).find(k => k >= raw);
+  const out = [];
+  for (let v = Math.ceil(lo/step)*step; v <= hi + step*1e-6; v += step) out.push(Math.abs(v) < step*1e-6 ? 0 : v);
+  return out;
+}
+function drawCurve(){
+  const box = document.getElementById("curve"); if (!box) return;
+  const read = document.getElementById("curveread"), all = model.curve, end = data.ts;
+  const from = view.range === "all" ? data.start : Math.max(data.start, end - view.range*DAY);
+  const before = all.filter(p => p.ts <= from), base = before[before.length-1].v;
+  const pts = [{ts:from, v:0, eq:null}].concat(all.filter(p => p.ts > from).map(p => ({ts:p.ts, v:p.v/base-1, eq:p.eq})));
+  const rest = "Rendite ohne Ein- und Auszahlungen: " + pctS(pts[pts.length-1].v,2) + " seit " + fShort.format(from*1000);
+  read.textContent = rest;
+  const W = box.clientWidth, H = 200, L = 4, R = 46, T = 10, B = 24;
+  let lo = Math.min(0, ...pts.map(p => p.v)), hi = Math.max(0, ...pts.map(p => p.v));
+  if (hi - lo < 0.01){ hi += 0.005; lo -= 0.005; }
+  const gap = (hi-lo)*0.06; lo -= gap; hi += gap;
+  const x = t => L + (t-from)/Math.max(1,end-from)*(W-L-R), y = v => T + (hi-v)/(hi-lo)*(H-T-B);
+  const svg = s("svg", {viewBox:"0 0 "+W+" "+H, height:H, role:"img", "aria-label":rest});
+  for (const v of ticks(lo,hi)){
+    svg.append(s("line", {x1:L, x2:W-R, y1:y(v), y2:y(v), stroke:v === 0 ? "var(--mute)" : "var(--line)", "stroke-width":1}));
+    svg.append(s("text", {x:W-R+8, y:y(v)+4}, pct(v, hi-lo < 0.04 ? 1 : 0)));
+  }
+  for (let i = 0; i <= 2; i++){
+    const t = from + (end-from)*i/2;
+    svg.append(s("text", {x:x(t), y:H-6, "text-anchor":["start","middle","end"][i]}, fShort.format(t*1000)));
+  }
+  let path = "M"+x(from).toFixed(1)+" "+y(0).toFixed(1);
+  for (const p of pts.slice(1)) path += "H"+x(p.ts).toFixed(1)+"V"+y(p.v).toFixed(1);
+  path += "H"+x(end).toFixed(1);
+  svg.append(s("path", {d:path, fill:"none", stroke:"var(--ink)", "stroke-width":2, "stroke-linejoin":"round"}));
+  const dot = s("circle", {r:5, fill:"var(--ink)", stroke:"var(--bg)", "stroke-width":2, cx:x(end), cy:y(pts[pts.length-1].v)});
+  svg.append(dot);
+  box.replaceChildren(svg);
+  follow(box, px => {
+    const p = pts.reduce((a,b) => Math.abs(x(b.ts)-px) < Math.abs(x(a.ts)-px) ? b : a);
+    dot.setAttribute("cx", x(p.ts)); dot.setAttribute("cy", y(p.v));
+    read.textContent = fShort.format(p.ts*1000) + " " + clock(p.ts) + ": " + pctS(p.v,2) + (p.eq !== null ? ", Konto " + money(p.eq) : "");
+  });
+}
+
+/* --- kennzahlen --- */
+function ratios(){
+  const m = model.m;
+  let note = "Aus " + m.n + " vollen Tagen auf ein Jahr hochgerechnet, risikofreier Zins 0. Tage ohne Trade zählen mit 0 %.";
+  if (ok(m.lo)) note += " Die Sharpe Ratio ist bei so wenigen Tagen noch ungenau: Mit 95 % Sicherheit liegt sie zwischen " + plain(m.lo,1) + " und " + plain(m.hi,1) + ".";
+  return h("section", {}, h("h2", {}, "Kennzahlen"), list_([
+    ["Sharpe Ratio", plain(m.sharpe)], ["Sortino Ratio", plain(m.sortino)], ["Calmar Ratio", plain(m.calmar)],
+    ["Volatilität pro Jahr", pct(m.vol)], ["Max Drawdown", pct(-m.dd)], ["Aktueller Drawdown", pct(-m.nowDD)],
+    ["Rendite seit Start", pctS(m.ret)], ["Rendite pro Jahr, hochgerechnet", pctS(m.ann,0)]]),
+    h("p", {class:"note"}, note));
+}
+const list_ = rows => h("dl", {class:"fig"}, rows.map(([a,b]) => h("div", {}, h("dt", {}, a), h("dd", {}, b))));
+
+function details(){
+  const c = model.closed, x = summary(c), wins = c.filter(t => t.pnl > 0), losses = c.filter(t => t.pnl <= 0);
+  const sum = l => l.reduce((a,t) => a+t.pnl, 0), avg = l => l.length ? sum(l)/l.length : NaN;
+  let run = 0, worst = 0, now = 0;
+  for (const t of c){ run = t.pnl > 0 ? 0 : run+1; worst = Math.max(worst, run); }
+  now = run;
+  const ups = summary(c.filter(t => t.side)), downs = summary(c.filter(t => !t.side));
+  const fullDays = [...model.days.values()], flows = data.flows.reduce((a,f) => a+f[1], 0);
+  return h("section", {}, h("h2", {}, "Trades im Detail"), list_([
+    ["Ø Einstieg mit Gebühr", cent(x.be)],
+    ["Edge pro Contract", ok(x.wr) ? (sign(x.wr-x.be) + N[1].format(Math.abs(x.wr-x.be)*100) + " ¢") : "–"],
+    ["Profit Factor", losses.length ? plain(sum(wins)/-sum(losses)) : "–"],
+    ["Ø Gewinn / Ø Verlust", moneyS(avg(wins)) + " / " + moneyS(avg(losses))],
+    ["Winrate Up / Down", pct(ups.wr) + " / " + pct(downs.wr)],
+    ["Verluste in Folge, jetzt / längste", now + " / " + worst],
+    ["Tage im Plus", fullDays.filter(d => d.pnl > 0).length + " von " + fullDays.length],
+    ["Trades pro Tag", plain(c.length/Math.max(1,(data.ts-data.start)/DAY),1)],
+    ["Gebühren gesamt", money(c.reduce((a,t) => a+t.fee, 0))],
+    ["Ein- und Auszahlungen", data.flows_err ? "nicht lesbar" : moneyS(flows)]]));
+}
+/* --- meldungen --- */
+function fold(id, title, body){
+  const el = h("details", {open:!!view.open[id]}, h("summary", {}, title), body);
+  el.addEventListener("toggle", () => { view.open[id] = el.open; });
+  return el;
+}
+function messages(){
+  const all = data.events || [], main = all.filter(e => e[2] > 0), LV = {2:["loss","Fehler"], 1:["warn","Hinweis"], 0:["win","Info"]};
+  const item = ([t, last, lv, src, txt, n]) => h("li", {},
+    h("div", {class:"head fig"}, mark(...LV[lv]), when(last) + ", " + src + (n > 1 ? ", " + n + " Mal seit " + when(t) : "")), h("pre", {}, txt));
+  const list = l => h("ul", {class:"msgs"}, l.map(item));
+  return h("section", {}, h("h2", {}, "Meldungen"),
+    main.length ? list(main.slice(0,5)) : h("p", {class:"note"}, "Keine Fehler."),
+    main.length > 5 ? fold("err", "Ältere Fehler und Hinweise", list(main.slice(5))) : null,
+    all.length > main.length ? fold("info", "Starts, Stopps und Trainings", list(all.filter(e => e[2] === 0))) : null);
+}
+function logs(){
+  const t = data.tail || {}, names = Object.keys(t);
+  if (!names.length) return null;
+  return h("section", {}, h("h2", {}, "Letzte Log-Zeilen"), names.map(k =>
+    fold("log"+k, k, h("pre", {}, t[k].map(([ts,x]) => clock(ts) + "  " + x).join("\n")))));
+}
+function system(now){
+  const d = data, o = d.orders || {}, mem = d.mem || {}, a = d.acct, gb = v => ok(v) ? N[1].format(v/1024) + " GB" : "–";
+  const since = t => t ? "vor " + ago(Math.max(0, now-t)) : "–";
+  let next = null;
+  for (const [w,x] of model.signals) if (!next || w > next.w) next = {w, ...x};
+  const rows = [
+    ["Letzte Vorhersage", next ? clock(next.w) + ": " + (ok(next.p) ? "Up " + pct(next.p) : "–") : "–"],
+    ["Signal-Engine geschrieben", since(d.sig_at)],
+    ["Order-Bot geschrieben", since(o.at)],
+    ["Modell trainiert", since(d.model_at)],
+    ["Freier Speicher am Laptop", mem.total ? gb(mem.free) + " von " + gb(mem.total) : "–"],
+    ["Noch zuteilbar mit Auslagerung", gb(mem.commit)],
+    ["Tiefster Wert in 24 h", d.mem_min ? gb(d.mem_min.commit) + " um " + when(d.mem_min.ts) : "–"],
+    ["Verbrauch S9", d.procs && d.procs.s9 && d.procs.s9.up ? gb(d.procs.s9.mb) : "–"],
+    ["PC läuft seit", d.boot ? ago(Math.max(0, now-d.boot)) : "–"],
+    ["Verbrauch dieses Dashboards", ok(mem.self) ? N[0].format(mem.self) + " MB" : "–"],
+    ["Limit pro Contract", ok(o.cap) ? N[0].format(o.cap) + " ¢" : "–"],
+    ["Frei / in offenen Trades", money(a.cash) + " / " + money(a.open)]];
+  const tradable = a.by_ex && a.ex !== null ? a.by_ex[String(a.ex)] : undefined;
+  if (ok(tradable) && Object.keys(a.by_ex).length > 1) rows.push(["Davon für den Bot nutzbar", money(tradable)]);
+  if (o.err) rows.push(["Fehler im letzten Zyklus", o.err]);
+  return h("section", {}, h("h2", {}, "Laptop und Bot"), list_(rows));
+}
+
+/* ---------- anmeldung ---------- */
+function login(message){
+  const input = h("input", {id:"code", autocomplete:"off", autocapitalize:"characters", autocorrect:"off", spellcheck:"false"});
+  const send = e => {
+    e.preventDefault();
+    const code = input.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!code) return input.focus();
+    store.set("key", code); keyCache = null;
+    app.replaceChildren(h("div", {class:"login"}, h("p", {class:"dim"}, "Wird geöffnet …")));
+    refresh();
+  };
+  app.replaceChildren(h("form", {class:"login", onsubmit:send},
+    h("h1", {}, "S9 Dashboard"),
+    h("p", {class:"dim"}, "Die Daten sind verschlüsselt. Den App-Code zeigt dir die Einrichtung am Laptop."),
+    h("label", {for:"code"}, "App-Code"), input,
+    h("button", {class:"go", type:"submit"}, "Öffnen"),
+    message ? h("p", {class:"err", role:"alert"}, message) : null));
+}
+
+/* ---------- demo: #demo und #demo-alarm, frei erfundene Zahlen ---------- */
+function demo(){
+  let seed = 7;
+  const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  const start = Date.UTC(2026,10,15,23)/1000, end = Math.floor(Date.now()/1000), last = end - end % WIN;
+  const first = Math.max(start, last - 40*DAY), trades = [], signals = [];
+  let eq = 1000;
+  for (let w = first - first % WIN; w <= last; w += WIN){
+    const p = 0.5 + (rnd()+rnd()+rnd()-1.5)*0.16, side = p > UP_AT ? 1 : p < DOWN_AT ? -1 : 0;
+    if (side || w > last - 2*DAY) signals.push([w, +p.toFixed(4), side]);
+    if (!side || rnd() < 0.05) continue;
+    const avg = 0.48 + rnd()*0.06, n = Math.floor(eq*0.015/0.56), cost = n*avg, fee = 0.07*n*avg*(1-avg);
+    const pnl = w === last ? null : (rnd() < 0.575 ? n : 0) - cost - fee;
+    if (pnl !== null) eq += pnl;
+    trades.push([w, side > 0 ? 1 : 0, n, avg, cost, fee, pnl, p]);
+  }
+  const why = "Es passierte während des Trainings. Letzter Fehler im Log: [error] MemoryError: Unable to allocate 288. MiB (erfundenes Beispiel)";
+  const ts = ALARM ? end - 25*60 : end, seen = ts - 400;
+  const events = [[ts-6*3600, ts-5*3600, 1, "Order-Bot", "[signal] TIMEOUT - Beispiel", 2], [ts-3*DAY, ts-3*DAY, 0, "S9", "[train] fertig in 36s", 1]];
+  if (ALARM) events.unshift([ts-300, ts-300, 2, "S9", "s9_kalshi.py läuft nicht mehr, zuletzt gesehen " + clock(seen) + ". " + why, 1]);
+  return {v:1, ts, start:first, trades, signals, flows:[], errors:[], events,
+    acct:{ts, cash:eq, open:0, equity:eq, by_ex:{"2":eq}, ex:2},
+    orders:{at:ts-300, live:true, err:"", pct:0.015, budget:eq*0.015, cap:56}, sig_at:ts-320, model_at:ts-3*DAY, boot:ts-9*DAY,
+    procs:{s9:ALARM ? {up:0, seen, why} : {up:1, since:ts-3*DAY, seen:ts, mb:1400}, ex:{up:1, since:ts-3*DAY, seen:ts, mb:90}},
+    s9:{phase:null, since:null, fail:null}, mem_min:{ts:ts-9000, commit:2900, free:700},
+    tail:{"S9":[[ts-900,"[skip] p=0.5123"],[ts-320,"[signal] UP p=0.6012"]], "Order-Bot":[[ts-300,"[result] 27/27 @ 51.20c"]]},
+    mem:{free:2300, total:8100, commit:ALARM ? 380 : 9400, self:45}};
+}
+
+/* ---------- start ---------- */
+(async function(){
+  if (DEMO){ accept(demo()); draw(); }
+  else {
+    const code = store.get("key"), last = store.get("last");
+    if (code && last){ try { accept(await open_(last, code)); draw(); } catch {} }
+    refresh();
+    setInterval(() => { if (!document.hidden && store.get("key")) refresh(); }, 90000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && store.get("key")) refresh(); });
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+  addEventListener("hashchange", () => location.reload());
+  let width = innerWidth;
+  addEventListener("resize", () => { if (innerWidth !== width && data && model && document.getElementById("track")){ width = innerWidth; draw(); } });
+})();
+</script>
+</body>
+</html>
